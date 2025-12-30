@@ -1,0 +1,27 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+require __DIR__ . '/../vendor/autoload.php';
+
+$fileName = end($argv);
+require_once $fileName;
+
+$className = ucfirst(basename($fileName, '.php'));
+
+$reflection = new ReflectionClass($className);
+$instance = $reflection->newInstance();
+
+$methods = $reflection->getMethods();
+foreach ($methods as $method) {
+    if (!str_starts_with($method->getName(), 'test')) {
+        continue;
+    }
+
+    try {
+        $instance->{$method->getName()}();
+        echo '.';
+    } catch (RuntimeException $e) {
+        echo 'F';
+    }
+}
+echo PHP_EOL;
